@@ -24,21 +24,30 @@ export function connectFromArgs() {
   const url = explicit ? fromFile : process.env.DATABASE_URL || fromFile;
   if (!url) throw new Error("DATABASE_URL is not set. See .env.example.");
 
-  console.log(`Database: ${explicit ? file : "default environment"}`);
+  console.log(`Database: ${explicit || (fromFile && url === fromFile) ? file : "DATABASE_URL variable"}`);
   return { ...connect(url), args };
+}
+
+/** Digs out the underlying reason: drivers wrap it in causes and ErrorEvents. */
+function describe(error: unknown): string {
+  if (!(error instanceof Object)) return String(error);
+  const { message, cause, error: inner } = error as {
+    message?: unknown;
+    cause?: unknown;
+    error?: unknown;
+  };
+  const next = cause ?? inner;
+  return [message, next && describe(next)].filter(Boolean).join(" - ") || "unknown error";
 }
 
 /** Prints a failure without the connection string that some errors carry. */
 export function run(main: () => Promise<void>) {
   main().catch((error: unknown) => {
-    const text = error instanceof Error ? error.message : String(error);
-    const cause =
-      error instanceof Error && error.cause instanceof Error
-        ? ` (${error.cause.message})`
-        : "";
-    console.error(
-      `Failed: ${text}${cause}`.replace(/postgres(ql)?:\/\/\S+/g, "[database url]"),
-    );
+    const text = describe(error).replace(/postgres(ql)?:\/\/\S+/g, "[database url]");
+    console.error(`Failed: ${text}`);
+    if (/ENOTFOUND|fetch failed|network error/.test(text)) {
+      console.error("The database host could not be reached. Check your DNS and network.");
+    }
     process.exitCode = 1;
   });
 }
