@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { auth } from "./auth";
 
@@ -9,6 +10,9 @@ import { auth } from "./auth";
  * what pages need, so emails and session tokens can't leak to the browser.
  */
 export const getCurrentUser = cache(async () => {
+  // Prefetches also have cookies. Wait for a real visit, or Next.js starts the
+  // query while prefetching and cancels it halfway.
+  await connection();
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   const { id, name, image, role } = session.user;
