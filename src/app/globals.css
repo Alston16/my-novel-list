@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --paper: #faf6ee;
+  --surface: #fffdf8;
+  --ink: #2b2620;
+  --muted: #665c4f;
+  --line: #ddd3c2;
+  --control-line: #8b7f6e;
+  --accent: #7c3f22;
+  --on-accent: #fffaf2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1916;
+    --surface: #25221e;
+    --ink: #ebe4d8;
+    --muted: #b3a896;
+    --line: #3d3831;
+    --control-line: #8b7f6e;
+    --accent: #e6a77e;
+    --on-accent: #2a1509;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control-line: var(--control-line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-serif: var(--font-literata), Georgia, serif;
+}
+
+@layer base {
+  html {
+    accent-color: var(--accent);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .button-quiet {
+    border-color: var(--control-line);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* Browsers without popover ignore the attribute and show this in the page. */
+  .profile-menu {
+    inline-size: max-content;
+    min-inline-size: 12rem;
+    max-inline-size: calc(100vw - 2rem);
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  @supports selector(:popover-open) {
+    .profile-menu {
+      /* Without anchor positioning: pinned under the header, on the right. */
+      position: fixed;
+      inset: 4.25rem 1rem auto auto;
+      margin: 0;
+    }
+
+    @supports (position-area: block-end) {
+      .profile-menu {
+        inset: auto;
+        margin-block-start: 0.5rem;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block, flip-inline;
+      }
+    }
+  }
+}
